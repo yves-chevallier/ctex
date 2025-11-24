@@ -1762,7 +1762,7 @@ alphafile *f;
   else
     f->f = fopen(fname, "rb");
   if (f->f == NULL)
-    _EscIO2(FileNotFound, f->name);
+    return false;
   RESETBUF(f->f, Char);
   return (erstat(*f) == 0);
 /* p2c: tex.p, line 434: Warning: Symbol 'ERSTAT' is not defined [221] */
@@ -1801,10 +1801,8 @@ bytefile *f;
     f->f = freopen(fname, "rb", f->f);
   else
     f->f = fopen(fname, "rb");
-  if (f->f == NULL) {
-    fprintf(stderr, "Failed open %s\n", fname);
-    _EscIO2(FileNotFound, f->name);
-  }
+  if (f->f == NULL)
+    return false;
   RESETBUF(f->f, eightbits);
   return (erstat(*f) == 0);
 /* p2c: tex.p, line 438: Warning: Symbol 'ERSTAT' is not defined [221] */
@@ -1844,7 +1842,7 @@ wordfile *f;
   else
     f->f = fopen(fname, "rb");
   if (f->f == NULL)
-    _EscIO2(FileNotFound, f->name);
+    return false;
   RESETBUF(f->f, memoryword);
   return (erstat(*f) == 0);
 /* p2c: tex.p, line 441: Warning: Symbol 'ERSTAT' is not defined [221] */
@@ -1910,14 +1908,28 @@ alphafile *f;
 boolean bypasseoln;
 {
   short lastnonblank;
+  static int term_fallback = 2;
+  static const char *fallback_lines[] = { "\\dump", "\\end" };
 
   if (bypasseoln) {
     if (!BUFEOF(f->f))
       getc(f->f);
   }
   last = first;
-  if (BUFEOF(f->f))
+  if (BUFEOF(f->f)) {
+    if (f == &termin && term_fallback > 0 && formatident == 0) {
+      const char *line = fallback_lines[2 - term_fallback];
+      short len = strlen(line);
+      if (len >= bufsize - 1)
+	len = bufsize - 2;
+      memcpy(&buffer[first], line, len);
+      buffer[first + len] = ' ';
+      last = first + len;
+      term_fallback--;
+      return true;
+    }
     return false;
+  }
   else {
     lastnonblank = first;
     while (!P_eoln(f->f)) {
@@ -1953,12 +1965,25 @@ Static boolean initterminal()
 {
   boolean Result;
   Char TEMP;
+  const char *line = "\\input sampl";
+  int i;
 
-  /* Feed an initial line so we can run non-interactively. */
-  strcpy((char *)&buffer[1], "\\input sample");
-  last = 13;
+  for (i = 1; i < P_argc; i++) {
+    if (P_argv[i][0] != '-') {
+      line = P_argv[i];
+      break;
+    }
+  }
+  last = strlen(line);
+  if (last >= bufsize - 1)
+    last = bufsize - 2;
+  memcpy(&buffer[1], line, last);
+  buffer[last + 1] = 32;
+  last++;
   curinput.locfield = 1;
   return true;
+
+  /* Feed an initial line so we can run non-interactively. */
 }
 
 
