@@ -1965,12 +1965,24 @@ Static boolean initterminal()
 {
   boolean Result;
   Char TEMP;
+  char linebuf[bufsize];
   const char *line = "\\input sampl";
   int i;
 
   for (i = 1; i < P_argc; i++) {
     if (P_argv[i][0] != '-') {
-      line = P_argv[i];
+      /* if user passed a bare filename, wrap it in \input */
+      if (P_argv[i][0] == '\\')
+	line = P_argv[i];
+      else {
+	size_t n = strlen(P_argv[i]);
+	if (n + 7 >= sizeof(linebuf))
+	  n = sizeof(linebuf) - 8;
+	memcpy(linebuf, "\\input ", 7);
+	memcpy(linebuf + 7, P_argv[i], n);
+	linebuf[7 + n] = '\0';
+	line = linebuf;
+      }
       break;
     }
   }

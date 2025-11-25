@@ -23,6 +23,8 @@ tex
 tex.c~
 tex.pool
 plain.log
+plain.tex
+hyphen.tex
 texput.log
 sampl.dvi
 sampl.log
