@@ -9,3 +9,6 @@ LuaLaTeX utilise e-tex pas tex.
 - kpsewhich
 - luatex --fmt=lualatex.fmt monfichier.tex
 - luatex -ini lualatex.ini
+
+
+./tex -ini plain.tex <<'EOF'\n\\dump\n\\end\nEOF
