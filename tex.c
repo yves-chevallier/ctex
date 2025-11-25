@@ -11459,8 +11459,8 @@ Static Void shipout(p)
 halfword p;
 {
   long pageloc;
-  char j = 9;
-  char k;
+  long j = 9;
+  long k;
   poolpointer s;
   char oldsetting;
   poolpointer FORLIM;
